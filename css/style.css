@@ -751,3 +751,86 @@ img { max-width: none; } /* o Artifact põe max-width:100% em toda imagem e enco
   .chip { font-size: 11px; padding: 3px 6px; }
   .car-seta { width: 34px; height: 34px; margin-top: -17px; font-size: 15px; }
 }
+
+/* ---------- Apresentações ---------- */
+/* Mesma altura do bloco de trabalhos: palco 16:9 rente à margem do Figma e os nomes ao lado,
+   na coluna da caixa de experiência. */
+.secao-ap { display: flex; flex-direction: column; justify-content: center; }
+.secao-ap > .pagina { flex: 0 0 auto; }
+.decks { position: relative; height: calc(538 * var(--u)); }
+.decks .rotulo { position: absolute; left: calc(13 * var(--u)); top: 0; white-space: nowrap; }
+.ap-quadro { position: absolute; left: calc(13 * var(--u)); top: calc(38 * var(--u)); width: calc(832 * var(--u)); height: calc(468 * var(--u)); overflow: hidden; isolation: isolate; cursor: pointer; }
+.ap-folha { position: absolute; inset: 0; display: grid; align-content: center; container-type: inline-size; z-index: 0; }
+/* 16:9 e 5:3 enchem o quadro: o 5:3 perde uma tira de 3% em cima e embaixo, só na prévia */
+.ap-folha > .palco { width: 100%; aspect-ratio: var(--r); }
+.ap-riscos { position: absolute; left: calc(13 * var(--u)); top: calc(506 * var(--u)); width: calc(832 * var(--u)); }
+.riscos { display: flex; gap: 5px; }
+.riscos button { flex: 1; padding: 14px 0; }
+.riscos i { display: block; position: relative; height: 2px; background: rgba(48, 44, 44, .22); overflow: hidden; transition: background .3s; }
+.riscos i::after { content: ""; position: absolute; inset: 0; background: var(--tinta); transform: scaleX(0); transform-origin: 0 0; }
+.riscos .visto i::after, .riscos .agora i::after { transform: none; }
+.riscos button:hover i { background: rgba(48, 44, 44, .6); }
+.contando .ap-riscos .agora i::after { animation: ap-conta var(--passo) linear both; }
+@keyframes ap-conta { from { transform: scaleX(0); } }
+.ap-lado { position: absolute; left: calc(902 * var(--u)); top: calc(26 * var(--u)); width: calc(509 * var(--u)); height: calc(480 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; }
+.ap-lista { margin: 0; padding: 0; list-style: none; }
+.ap-item { display: flex; align-items: flex-start; gap: calc(12 * var(--u)); text-align: left; color: var(--preto); opacity: .28; transition: opacity .35s var(--ease), transform .6s var(--ease); font: 900 calc(74 * var(--u)) / calc(70 * var(--u)) var(--disp); text-transform: uppercase; white-space: nowrap; }
+.ap-item small { padding-top: calc(12 * var(--u)); font: 600 calc(13 * var(--u)) / 1 var(--corpo); text-transform: none; opacity: 0; transition: opacity .35s var(--ease); }
+.ap-item.ativo { opacity: 1; }
+.ap-item.ativo small { opacity: 1; }
+.ap-texto { margin: auto 0 calc(14 * var(--u)); width: calc(400 * var(--u)); min-height: calc(41 * var(--u)); font: 400 calc(15.5 * var(--u)) / calc(20.5 * var(--u)) var(--corpo); }
+.ap-abrir { width: auto; margin: 0; padding: 0 calc(19 * var(--u)); }
+
+/* palco: slide em camadas */
+.palco { position: relative; overflow: hidden; isolation: isolate; contain: paint layout; user-select: none; -webkit-user-select: none; }
+.palco .slide, .palco .slide-fundo, .palco .extra { position: absolute; inset: 0; }
+.palco .slide { overflow: hidden; backface-visibility: hidden; }
+.palco .slide-fundo img, .palco .camada > img { width: 100%; height: 100%; }
+.palco .camada { position: absolute; }
+.palco .linha { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.palco .sobe { position: absolute; inset: 0; overflow: hidden; }
+.palco .linha img { position: absolute; left: 0; width: 100%; height: 100%; }
+.palco .extra { pointer-events: none; }
+.palco .feixe { width: 0; mix-blend-mode: screen; }
+.palco .feixe::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: -13cqw; width: 26cqw; background: radial-gradient(closest-side, color-mix(in srgb, var(--cor) 75%, transparent), transparent); }
+.palco .feixe::after { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 3px; background: #fff; box-shadow: 0 0 18px 4px var(--cor); }
+
+/* apresentador em tela cheia */
+.ap { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--papel); color: var(--tinta); }
+.ap[hidden], .ap [hidden] { display: none; }
+.ap-area { display: grid; place-items: center; overflow: hidden; container-type: inline-size; touch-action: none; transition: background-color .6s; cursor: pointer; }
+.ap-barra { display: flex; align-items: center; gap: calc(26 * var(--u)); padding: calc(5 * var(--u)) calc(13 * var(--u)); }
+.ap-nome { font: 900 calc(38.28 * var(--u)) / calc(46 * var(--u)) var(--disp); text-transform: uppercase; white-space: nowrap; }
+.ap-barra .riscos { flex: 1; }
+.ap-conta { min-width: 3.6em; text-align: right; font: 600 calc(14 * var(--u)) / 1 var(--corpo); font-variant-numeric: tabular-nums; }
+.ap-bot { display: flex; gap: calc(18 * var(--u)); font: 400 calc(18 * var(--u)) / 1 var(--corpo); white-space: nowrap; }
+.ap-bot button { padding: 10px 2px; }
+.ap-bot button:hover { text-decoration: underline; text-underline-offset: .25em; }
+.ap :focus-visible, .secao-ap :focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+/* o menu ganhou um item: deitado, cresce para a esquerda se não couber sob a hora */
+@media (min-width: 761px) { .menu.compacto { width: max-content; min-width: var(--menu-w, 0); gap: calc(16 * var(--u)); } }
+.js .menu.pronto a:nth-child(4) { transition-delay: .24s; }
+
+@media (max-width: 760px) {
+  .menu { font-size: 15px; gap: 13px; }
+  .secao-ap { display: block; }
+  .decks { height: auto; padding: 24px 0 64px; }
+  .decks .rotulo { position: static; font-size: 18px; line-height: 24px; }
+  .ap-quadro { position: relative; left: calc(var(--g) * -1); top: 0; width: 100vw; height: 56.25vw; margin-top: 12px; }
+  .ap-riscos { position: static; width: auto; }
+  .ap-riscos button { padding: 18px 0; }
+  .ap-lado { position: static; width: auto; height: auto; }
+  .ap-item { font-size: 12vw; line-height: 1; min-height: 46px; gap: 8px; }
+  .ap-item small { font-size: 12px; padding-top: 6px; }
+  .ap-texto { width: auto; margin: 20px 0 16px; min-height: 44px; font-size: 16px; line-height: 1.35; }
+  .ap-abrir { height: 44px; padding: 0 18px; }
+  .ap-barra { flex-wrap: wrap; gap: 0 14px; padding: 2px var(--g) 10px; }
+  .ap-barra .riscos { order: -1; flex: 1 0 100%; }
+  .ap-nome { font-size: 26px; line-height: 40px; flex: 1; }
+  .ap-bot { flex: 1 0 100%; justify-content: space-between; font-size: 17px; }
+  .ap-bot button { min-height: 44px; }
+}
+@media (max-height: 480px) and (orientation: landscape) and (pointer: coarse) {
+  .ap-barra { flex-wrap: nowrap; padding-block: 0; } .ap-barra .riscos { order: 0; flex: 1; } .ap-bot { flex: none; font-size: 15px; } .ap-nome { flex: none; font-size: 22px; line-height: 34px; } .ap-conta { font-size: 13px; }
+}

@@ -35,11 +35,11 @@
   })();
   // Junta os textos da língua atual por cima do estado (o inglês é a base)
   function L() {
-    if (LANG === 'en') return { perfil: P, menu: E.menu.map((m) => m.rotulo), trabalhos: E.trabalhos, sobre: E.sobre, contato: E.contato, ui: E.ui.en, proj: (p) => p };
+    if (LANG === 'en') return { perfil: P, menu: E.menu.map((m) => m.rotulo), trabalhos: E.trabalhos, sobre: E.sobre, contato: E.contato, apresentacoes: E.apresentacoes, ui: E.ui.en, proj: (p) => p };
     const pt = E.pt;
     return {
       perfil: { ...P, ...pt.perfil }, menu: pt.menu, trabalhos: pt.trabalhos, sobre: { ...E.sobre, ...pt.sobre },
-      contato: { ...E.contato, ...pt.contato }, ui: E.ui.pt, proj: (p) => mesclarProjeto(p, pt.projetos[p.slug] || {}),
+      contato: { ...E.contato, ...pt.contato }, apresentacoes: { ...E.apresentacoes, ...pt.apresentacoes }, ui: E.ui.pt, proj: (p) => mesclarProjeto(p, pt.projetos[p.slug] || {}),
     };
   }
   // por cima do projeto em inglês entram os textos em PT; nos setores, item a item (as imagens ficam)
@@ -112,6 +112,20 @@
         </div>
       </div>
     </section>
+    <section class="secao secao-ap" id="presentations" aria-label="Presentations">
+      <div class="pagina">
+        <div class="decks">
+          <h2 class="rotulo rv" style="--d:250"></h2>
+          <div class="ap-quadro rv" role="button" tabindex="0" style="--d:100"></div>
+          <div class="ap-riscos riscos rv" style="--d:300"></div>
+          <div class="ap-lado">
+            <ul class="ap-lista">${E.apresentacoes.decks.map((d, i) => `<li class="rv" style="--d:${250 + i * 80}"><button type="button" class="ap-item">${esc(d.nome)}<small></small></button></li>`).join('')}</ul>
+            <p class="ap-texto rv" style="--d:700"></p>
+            <button type="button" class="botao ap-abrir rv" style="--d:780"></button>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="secao secao-about" id="about" aria-label="About">
       <div class="pagina sobre">
         <p class="desde rv">${H.desde(T)}</p>
@@ -159,6 +173,11 @@
       <div class="caso-faixa"></div>
       <div class="caso-rodape"><span class="caso-cont"></span><nav class="caso-setores" aria-label="Sections"></nav><span class="caso-barra"><i></i></span><span class="caso-dica">${H.esteira(T)}</span></div>
     </div>
+  </div>
+  <div class="ap" role="dialog" aria-modal="true" hidden>
+    <div class="ap-area"><div class="ap-palco"></div></div>
+    <div class="ap-barra"><strong class="ap-nome"></strong><div class="riscos"></div><span class="ap-conta" aria-live="polite"></span>
+      <div class="ap-bot"><button type="button" data-b="ant">←</button><button type="button" data-b="prox"><b></b> →</button><button type="button" data-b="cheia"><b></b></button><button type="button" data-b="fechar"><b></b> ✕</button></div></div>
   </div>
   <div class="leitor" hidden data-lenis-prevent><button type="button" class="leitor-fechar" aria-label="Close">✕</button><div class="leitor-rolo" tabindex="0"><img alt=""></div></div>
   <div class="cursor" aria-hidden="true"><span class="seta-c"></span></div>
@@ -270,7 +289,7 @@
   new IntersectionObserver(([en]) => (tVisivel = en.isIntersecting), { rootMargin: '100px' }).observe(trilho);
   const dpr = () => window.devicePixelRatio || 1;
   function passoTrilho(dt) {
-    if (!tSet || !tVisivel || casoAberto) return;
+    if (!tSet || !tVisivel || casoAberto || apAberto) return;
     if (!REDUZ) {
       const alvo = alvoTrilho();
       if (alvo !== null) tV += (alvo - tV) * (1 - Math.exp(-dt * (mouseNoTrilho ? 3.2 : 1.6)));
@@ -328,17 +347,18 @@
   const cursor = $('.cursor'), cTxt = $('.seta-c'), dica = $('.cursor-dica');
   let cx = -100, cy = -100, cAlvoX = -100, cAlvoY = -100;
   // onde clicar e segurar NÃO desenha (links, trabalhos, lista que rola, menu, topo, projeto aberto)
-  const INTERATIVO = 'a, button, .card, .trilho, .exp-lista, .caso, .menu, .topo, input, textarea';
+  const INTERATIVO = 'a, button, .card, .trilho, .exp-lista, .caso, .menu, .topo, .ap-quadro, .ap, input, textarea';
   // o aviso volta a cada visita; some depois do primeiro risco e reaparece por 2 s aos 35 s
   let jaDesenhou = false, lembrete = false;
   setTimeout(() => { lembrete = true; setTimeout(() => (lembrete = false), 2000); }, 35000);
-  let sobreFundo = false;
+  let sobreFundo = false, noPalco = false, apAberto = false;
   if (FINO) {
     raiz.classList.add('cursor-proprio'); // esconde a seta do navegador (CSS)
     addEventListener('pointermove', (e) => {
       cAlvoX = e.clientX; cAlvoY = e.clientY; cursor.classList.add('visivel');
       const sobreLink = e.target.closest('a, button, .exp-lista');
       cursor.classList.toggle('link', !!sobreLink && !e.target.closest('.trilho'));
+      noPalco = !!e.target.closest('.ap-quadro');
       sobreFundo = !e.target.closest(INTERATIVO) && !!e.target.closest('.secao');
       cursor.classList.toggle('escondido', !!e.target.closest('.poster')); // a lupa já é o cursor ali
     }, { passive: true });
@@ -351,13 +371,13 @@
     cx += (cAlvoX - cx) * k; cy += (cAlvoY - cy) * k;
     cursor.style.translate = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
     const noTrilho = mouseNoTrilho && !casoAberto;
-    cursor.classList.toggle('trilho-on', noTrilho || (casoAberto && naEsteira));
+    cursor.classList.toggle('trilho-on', noTrilho || noPalco || (casoAberto && naEsteira));
     cursor.classList.toggle('desenhando', !!traco);
     if (casoAberto && naEsteira) cTxt.textContent = T.ui.arraste;
-    else if (noTrilho) cTxt.textContent = T.ui.ver;
+    else if (noTrilho || noPalco) cTxt.textContent = T.ui.ver;
     // aviso "click to draw" ao lado do cursor, até a pessoa desenhar a primeira vez
     dica.style.translate = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
-    dica.classList.toggle('on', ((!jaDesenhou && sobreFundo) || lembrete) && !casoAberto && !traco && cursor.classList.contains('visivel'));
+    dica.classList.toggle('on', ((!jaDesenhou && sobreFundo) || lembrete) && !casoAberto && !apAberto && !traco && cursor.classList.contains('visivel'));
   }
 
   /* ---------- Desenhar no fundo ---------- */
@@ -402,7 +422,7 @@
   if (FINO && !ESTATICO) {
     telas.forEach(prepararTela);
     document.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.pointerType === 'touch' || casoAberto || e.target.closest(INTERATIVO)) return;
+      if (e.button !== 0 || e.pointerType === 'touch' || casoAberto || apAberto || e.target.closest(INTERATIVO)) return;
       const sc = e.target.closest('.secao'); if (!sc) return;
       const t = telas.find((x) => x.sc === sc);
       e.preventDefault(); // não seleciona texto enquanto risca
@@ -455,13 +475,13 @@
     };
     requestAnimationFrame(passo);
   }
-  const idPara = { top: 0, works: 1, about: 2, contact: 3 };
+  const idPara = { top: 0, works: 1, presentations: 2, about: 3, contact: 4 };
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); irSecao(idPara[a.getAttribute('href').slice(1)] ?? 0); }));
 
   // Roda do mouse (desktop): um gesto = uma parte. A inércia do trackpad continua mandando eventos
   // depois da troca; o próximo gesto só vale quando a roda fica parada por um instante.
   addEventListener('wheel', (e) => {
-    if (!paginado() || casoAberto) return;
+    if (!paginado() || casoAberto || apAberto) return;
     const lista = e.target.closest('.exp-lista');         // a lista da experiência rola por dentro…
     if (lista && (e.deltaY > 0 ? lista.scrollTop + lista.clientHeight < lista.scrollHeight - 1 : lista.scrollTop > 0)) return;
     e.preventDefault();
@@ -473,7 +493,7 @@
     irSecao(atual + (e.deltaY > 0 ? 1 : -1));
   }, { passive: false });
   addEventListener('keydown', (e) => {
-    if (!paginado() || casoAberto || animando || e.target.closest('input, textarea, .exp-lista')) return;
+    if (!paginado() || casoAberto || apAberto || animando || e.target.closest('input, textarea, .exp-lista')) return;
     if (e.key === ' ' && e.target.closest('a, button, [role="button"]')) return;
     const k = e.key;
     if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { e.preventDefault(); irSecao(atual + 1); }
@@ -486,7 +506,7 @@
   const linhas = $$('.nome .linha'), internos = secoes.map((sc) => sc.querySelector(':scope > .pagina')), menuLinks = $$('.menu a');
   const ultTransf = [];
   function passoRolagem() {
-    if (casoAberto) return;
+    if (casoAberto || apAberto) return;
     const y = scrollY, vh = innerHeight;
     let ativa = 0;
     secoes.forEach((sc, i) => {
@@ -904,12 +924,14 @@
     $('.falar a').setAttribute('aria-label', `${T.contato.titulo} — ${P.email}`);
     $('.base').innerHTML = T.contato.base;
     menuLinks.forEach((a, i) => { $('span', a).textContent = T.menu[i]; });
+    decks.traduzir();
     medirMenu();
     dica.textContent = T.ui.dica; limpar.textContent = T.ui.limpar;
     $('.caso-fechar b').textContent = T.ui.fechar; $('.caso-prox b').textContent = T.ui.proximo;
     $('.caso-dica').textContent = H.esteira(T);
     if (casoAberto) abrirCaso(E.projetos[casoIdx].slug);
   }
+  const decks = window.Apresentacoes({ $, $$, E, T: () => T, esc, REDUZ, FINO, aoMudar: (v) => { apAberto = v; noPalco = false; } });
   marcarLingua();
   botoesLingua.forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.l === LANG) return;

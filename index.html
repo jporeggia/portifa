@@ -38,6 +38,10 @@
    "alvo": "works"
   },
   {
+   "rotulo": "presentations",
+   "alvo": "presentations"
+  },
+  {
    "rotulo": "about",
    "alvo": "about"
   },
@@ -48,6 +52,54 @@
  ],
  "trabalhos": {
   "rotulo": "selected <b>work<\/b>"
+ },
+ "apresentacoes": {
+  "decks": [
+   {
+    "id": "nissan",
+    "nome": "Nissan",
+    "fundo": "#04070d",
+    "cor": "#6db5f2"
+   },
+   {
+    "id": "hpb",
+    "nome": "HPB",
+    "fundo": "#e6e7e6",
+    "cor": "#00a862"
+   },
+   {
+    "id": "stereo",
+    "nome": "Stereoscape",
+    "fundo": "#07073a",
+    "cor": "#18a5f5"
+   },
+   {
+    "id": "africa",
+    "nome": "Africa Creative",
+    "fundo": "#ffffff",
+    "cor": "#ff3fb4"
+   },
+   {
+    "id": "magic",
+    "nome": "Magic Lab",
+    "fundo": "#1b1b1b",
+    "cor": "#ec008c"
+   }
+  ],
+  "rotulo": "selected <b>presentations<\/b>",
+  "abrir": "Open presentation",
+  "ir": "Go to slide",
+  "ant": "Previous slide",
+  "prox": "next",
+  "cheia": "full screen",
+  "fechar": "close",
+  "textos": {
+   "nissan": "Proposal for sales, engineering and brand.",
+   "hpb": "Proposal for an industrial boiler manufacturer.",
+   "stereo": "Company pitch for the Finnish interactive 3D studio.",
+   "africa": "Proposal for the advertising agency.",
+   "magic": "Partnership proposal."
+  }
  },
  "sobre": {
   "desde": "creating things <b>since 2017<\/b>",
@@ -1287,11 +1339,28 @@
   },
   "menu": [
    "trabalhos",
+   "apresentações",
    "sobre",
    "contato"
   ],
   "trabalhos": {
    "rotulo": "trabalhos <b>selecionados<\/b>"
+  },
+  "apresentacoes": {
+   "rotulo": "apresentações <b>selecionadas<\/b>",
+   "abrir": "Abrir apresentação",
+   "ir": "Ir para o slide",
+   "ant": "Slide anterior",
+   "prox": "próximo",
+   "cheia": "tela cheia",
+   "fechar": "fechar",
+   "textos": {
+    "nissan": "Proposta para vendas, engenharia e marca.",
+    "hpb": "Proposta para um fabricante de caldeiras industriais.",
+    "stereo": "Pitch institucional do estúdio finlandês de 3D interativo.",
+    "africa": "Proposta para a agência de publicidade.",
+    "magic": "Proposta de parceria."
+   }
   },
   "sobre": {
    "desde": "criando coisas <b>desde 2017<\/b>",
@@ -1637,6 +1706,9 @@
 }
 </script>
 <div id="app"></div>
+<script src="js/decks.js"></script>
+<script src="js/palco.js"></script>
+<script src="js/apresentacoes.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
